@@ -17,6 +17,30 @@ button{cursor:pointer;min-height:44px;border-radius:12px;border:0;padding:0 16px
 button:disabled{opacity:.5;cursor:default}
 button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid var(--or);outline-offset:2px}
 .wrap{max-width:760px;margin:0 auto;padding:0 16px}
+.hbtns{display:flex;gap:8px;align-items:center}
+.help{background:rgba(255,255,255,.15);color:#fff;width:44px;padding:0;font-size:20px;font-weight:800;border-radius:50%}
+#tip{margin-top:14px;padding:12px 14px;border-radius:14px;background:var(--card);border:2px solid var(--or);font-size:15px}
+#tip .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.filebtn{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:12px;font-weight:600;cursor:pointer;margin-top:10px}
+.filebtn input{position:absolute;opacity:0;width:1px;height:1px}
+.ov{position:fixed;inset:0;background:rgba(10,12,16,.55);z-index:70;display:flex;align-items:flex-end;justify-content:center;padding:12px}
+@media(min-width:640px){.ov{align-items:center}}
+.md{background:var(--bg);color:var(--ink);border-radius:20px;max-width:620px;width:100%;max-height:88vh;overflow:auto;padding:20px 20px 16px;box-shadow:0 20px 50px rgba(0,0,0,.35)}
+.md h2{margin:0 0 6px}
+.md .x{float:right;background:var(--line);color:var(--ink);width:44px;padding:0;border-radius:50%;font-size:18px}
+.md details{border-bottom:1px solid var(--line);padding:10px 0}
+.md summary{font-weight:700;font-size:17px;cursor:pointer;min-height:32px}
+.md details p,.md details li{font-size:15px;line-height:1.55}
+.md table{border-collapse:collapse;width:100%;font-size:15px;margin:6px 0}
+.md td,.md th{padding:6px 4px;border-bottom:1px solid var(--line);text-align:left}
+.intro{text-align:center}
+.intro .big{font-size:56px;line-height:1;margin:10px 0}
+.intro h2{font-size:26px}
+.intro p{font-size:16px;color:var(--mut);max-width:440px;margin:8px auto 0}
+.dots{display:flex;gap:6px;justify-content:center;margin:18px 0 14px}
+.dots i{width:8px;height:8px;border-radius:50%;background:var(--line)}.dots i.on{background:var(--or)}
+.irow{display:flex;gap:8px;justify-content:space-between}
+.done-info{margin-top:14px;font-size:16px;color:var(--ink);font-weight:600}
 #upd{position:fixed;left:12px;right:12px;top:12px;max-width:520px;margin:0 auto;background:var(--or);color:#fff;padding:10px 12px;border-radius:12px;display:flex;gap:10px;align-items:center;justify-content:space-between;z-index:60;box-shadow:0 8px 24px rgba(0,0,0,.25);font-weight:600}
 #upd button{background:#fff;color:var(--or);min-height:40px}
 #ttsNote{position:fixed;left:12px;right:12px;bottom:16px;max-width:560px;margin:0 auto;background:#14161a;color:#fff;padding:12px 14px;border-radius:12px;font-size:14px;line-height:1.45;z-index:50;box-shadow:0 8px 24px rgba(0,0,0,.25)}
@@ -39,7 +63,7 @@ h1{margin:0;font-size:clamp(26px,6vw,40px);line-height:1.05;font-weight:800}
 <div><h1>Kelime tekrarı</h1>
 <div class="stats"><div><b id="sRev">–</b>tekrar</div><div><b id="sNew">–</b>yeni (bugün)</div><div><b id="sSeen">–</b>görülen</div><div><b id="sDone">–</b>iyi biliniyor</div></div>
 <div class="net" id="net">Ortak havuza bağlanılıyor…</div></div>
-<div class="dir" role="group" aria-label="Yön"><button id="dNL" aria-pressed="true">NL → TR</button><button id="dTR" aria-pressed="false">TR → NL</button></div>
+<div class="hbtns"><button id="helpBtn" class="help" type="button" aria-label="Nasıl çalışır?">?</button><div class="dir" role="group" aria-label="Yön"><button id="dNL" aria-pressed="true">NL → TR</button><button id="dTR" aria-pressed="false">TR → NL</button></div></div>
 </div></header>
 
 <style>
@@ -65,10 +89,11 @@ h1{margin:0;font-size:clamp(26px,6vw,40px);line-height:1.05;font-weight:800}
 <main class="wrap stage">
 <div class="card" id="card" tabindex="0" aria-live="polite"></div>
 <div class="grade" id="grade" hidden>
-<button class="g0" data-g="0">Bilmiyorum<small>1 · tekrar</small></button>
-<button class="g1" data-g="1">Zor<small>2 · kısa ara</small></button>
-<button class="g2" data-g="2">Biliyorum<small>3 · uzun ara</small></button>
+<button class="g0" data-g="0">Bilmiyorum<small id="g0s">yarın</small></button>
+<button class="g1" data-g="1">Zor<small id="g1s">kısa ara</small></button>
+<button class="g2" data-g="2">Biliyorum<small id="g2s">uzun ara</small></button>
 </div>
+<div id="tip" hidden></div>
 </main>
 
 <style>
@@ -186,15 +211,17 @@ textarea{width:100%;min-height:110px;border:2px solid var(--line);border-radius:
 <div class="filt"><input id="q" type="text" placeholder="Ara…" autocomplete="off"><select id="ql" aria-label="Seviye"><option value="">Tümü</option><option>A1</option><option>A2</option><option>B1</option><option value="Topluluk">Topluluk</option><option value="Kendi">Benim</option></select></div>
 <ul class="list" id="list"></ul>
 <div class="tools">
-<button class="sec" id="exp">Yedeği kopyala</button>
+<button class="sec" id="dl">Yedeği indir (dosya)</button>
+<button class="sec" id="exp">Yedeği kopyala (metin)</button>
 <button class="sec" id="impT">Yedekten yükle</button>
 <button class="sec" id="reset">İlerlemeyi sıfırla</button>
 </div>
 <div id="impBox" hidden>
-<textarea id="impTxt" placeholder="Kopyaladığınız yedeği buraya yapıştırın"></textarea>
-<button class="pri" id="imp">Yükle</button>
+<label class="sec filebtn">Yedek dosyası seç<input type="file" id="impFile" accept=".json,application/json,text/plain"></label>
+<textarea id="impTxt" placeholder="…ya da kopyaladığınız yedek metnini buraya yapıştırın"></textarea>
+<button class="pri" id="imp">Yapıştırılanı yükle</button>
 </div>
-<p class="note" id="msg">İlerlemeniz bu tarayıcıda saklanır. Başka cihaza geçmek için “Yedeği kopyala” kullanın.</p>
+<p class="note" id="msg">İlerlemeniz bu tarayıcıda saklanır. Telefon değiştirirken ya da tarayıcı verilerini silmeden önce yedek alın.</p>
 </section>
 
 <style>
@@ -230,8 +257,8 @@ footer button{background:none;color:var(--mut);text-decoration:underline;padding
 
 <footer><div class="wrap">Flemenkçe–Türkçe kelime tekrarı · <button id="adminLink" type="button" hidden>Yönetici girişi</button></div></footer>
 
-<script src="config.js?v=20261217-122738"></script>
-<script src="icerik-a1.js?v=20261217-122738"></script>
+<script src="config.js?v=20261217-124326"></script>
+<script src="icerik-a1.js?v=20261217-124326"></script>
 <script src="https://cdn.jsdelivr.net/npm/sortablejs@1.15.7/Sortable.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js"></script>
 <script>
@@ -960,14 +987,15 @@ const back=w=>st.dir==='nl'?w.tr:w.nl;
 // ---------- Çizim ----------
 function renderCard(){
   const c=$('card');
-  if(!cur){c.classList.add('empty');c.innerHTML='<div class="w">Bugünlük bitti 🎉</div><div class="hint">Yarın yeni kelimeler ve tekrarlar gelecek. İsterseniz günlük yeni kelime sayısını artırabilirsiniz.</div>';$('grade').hidden=true;syncPractice();return}
+  if(!cur){c.classList.add('empty');c.innerHTML='<div class="w">Bugünlük bitti 🎉</div><div class="done-info">'+esc(nextInfo())+'</div><div class="hint">İlerlemen kaydedildi. Daha fazla çalışmak istersen aşağıdaki Seviyeler bölümünden günlük yeni kelime sayısını artırabilirsin.</div>';$('grade').hidden=true;syncPractice();renderTip();return}
   c.classList.remove('empty');
   const lv=cur.lvl;
   const tag=`<span class="tag${lv==='Topluluk'?' pool':''}">${esc(LVNAME[lv]||lv)}</span>`+(cur.seen?`Seviye ${cur.box+1}/6`:'<span class="tag new">Yeni</span>');
   c.innerHTML=`<span class="box">${tag}</span><button class="say" id="say" type="button" aria-label="Seslendir">🔊 dinle</button><div class="w">${esc(front(cur))}</div>`+
    (shown?`<div class="ans"><div class="t">${esc(back(cur))}</div></div><div class="hint">Telefonda: sağa kaydır = Biliyorum, sola = Bilmiyorum</div>`:'<div class="hint">Anlamını düşünün, sonra karta dokunun</div>');
   $('grade').hidden=!shown;
-  syncPractice();
+  if(shown)gradeLabels();
+  syncPractice();renderTip();
 }
 function renderStats(){
   $('sRev').textContent=reviews().length;
@@ -1070,16 +1098,113 @@ $('list').addEventListener('click',async e=>{
   refreshCur();save();all();
 });
 
+
+// ---------- Bilgilendirme ----------
+const dayLabel=n=>n<=1?'yarın':n+' gün sonra';
+function gradeLabels(){
+  const b=cur.box;
+  $('g0s').textContent='yarın, bugün de tekrar';
+  $('g1s').textContent=dayLabel(Math.max(1,Math.ceil(STEPS[b]/2)));
+  $('g2s').textContent=dayLabel(STEPS[Math.min(5,b+1)]);
+}
+const toDate=n=>new Date(Math.floor(n/10000),Math.floor(n/100)%100-1,n%100);
+function nextInfo(){
+  const t1=addDays(1);
+  const rev=st.words.filter(w=>w.seen&&on(w)&&w.due<=t1).length;
+  const unseen=st.words.filter(w=>!w.seen&&w.lvl!=='Kendi'&&st.levels[w.lvl]).length;
+  const nw=Math.min(st.npd,unseen);
+  if(rev||nw)return `Yarın ${rev?rev+' tekrar':''}${rev&&nw?' ve ':''}${nw?nw+' yeni kelime':''} seni bekliyor.`;
+  const dues=st.words.filter(w=>w.seen&&on(w)).map(w=>w.due).filter(Boolean);
+  if(!dues.length)return 'Şu an bekleyen kart yok. Seviyelerden yeni kelime açabilir ya da kelime ekleyebilirsin.';
+  const d=toDate(Math.min(...dues)),days=Math.round((d-toDate(today()))/864e5);
+  return `Sonraki tekrar ${dayLabel(days)} (${d.toLocaleDateString('tr-TR',{day:'numeric',month:'long'})}).`;
+}
+const seenCount=()=>st.words.filter(w=>w.seen&&w.lvl!=='Kendi').length;
+function needBackup(){
+  const n=seenCount();if(n<30)return false;
+  if(st.backupSnooze&&Date.now()<st.backupSnooze)return false;
+  if(!st.lastBackup)return true;
+  return Date.now()-st.lastBackup>14*864e5||n-(st.backupSeen||0)>=100;
+}
+function renderTip(){
+  const el=$('tip');if(!el)return;
+  if(!needBackup()){el.hidden=true;return}
+  el.hidden=false;
+  el.innerHTML=`<b>💾 Yedek alma zamanı.</b> ${seenCount()} kelime öğrendin${st.lastBackup?'':' ve henüz hiç yedek almadın'}. İlerlemen sadece bu tarayıcıda; telefon değişirse ya da tarayıcı verileri silinirse kaybolur.<div class="row"><button class="pri" type="button" id="tipDl">Yedeği indir</button><button class="sec" type="button" id="tipLater">Sonra hatırlat</button></div>`;
+  $('tipDl').onclick=()=>downloadBackup();
+  $('tipLater').onclick=()=>{st.backupSnooze=Date.now()+7*864e5;save();renderTip()};
+}
+function markBackup(){st.lastBackup=Date.now();st.backupSeen=seenCount();st.backupSnooze=0;save();renderTip()}
+function downloadBackup(){
+  try{
+    const d=new Date(),name=`kelime-yedek-${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}.json`;
+    const url=URL.createObjectURL(new Blob([JSON.stringify(st)],{type:'application/json'}));
+    const a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();
+    setTimeout(()=>URL.revokeObjectURL(url),4000);
+    markBackup();msg(`Yedek “${name}” olarak indirildi. Telefonda İndirilenler / Dosyalar’da bulabilirsin.`);
+  }catch(e){msg('İndirilemedi; “Yedeği kopyala (metin)” ile deneyin.')}
+}
+
+// ---------- Pencereler ----------
+function modal(html,cls){
+  closeModal();
+  const ov=document.createElement('div');ov.className='ov';ov.id='ov';
+  ov.innerHTML=`<div class="md ${cls||''}" role="dialog" aria-modal="true">${html}</div>`;
+  ov.addEventListener('click',e=>{if(e.target===ov)closeModal()});
+  document.body.appendChild(ov);document.body.style.overflow='hidden';
+  const f=ov.querySelector('button');if(f)f.focus();
+  return ov;
+}
+function closeModal(){const o=$('ov');if(o){o.remove();document.body.style.overflow=''}}
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeModal()});
+
+const INTRO=[
+ ['👋','Hoş geldin!','Flemenkçe kelimeleri kartlarla ve aralıklı tekrarla öğreneceksin. Günde birkaç dakika yeter.'],
+ ['🃏','Önce düşün, sonra dokun','Kartta bir kelime görürsün. Anlamını aklından söyle, sonra karta dokun ve cevabı gör. Ardından dürüstçe değerlendir: Bilmiyorum, Zor ya da Biliyorum.'],
+ ['📅','Bildiklerin seyrek, bilmediklerin sık gelir','“Biliyorum” dediğin kelime 1, 3, 7, 14 ve 30 gün sonra tekrar gelir. Her gün tekrarların ve 15 yeni kelime seni bekler. Hepsi bitince “Bugünlük bitti” yazar ve bir sonraki çalışmanın ne zaman olduğunu gösterir.'],
+ ['✍️','Cümle kur, yaz, dinle','Kartın altındaki alıştırmada kelimeyle cümle kurar, Türkçe cümleyi Flemenkçe yazar, fiillerin zamanlarını görürsün. 🔊 ile okunuşu dinleyebilirsin.'],
+ ['💾','İlerlemen bu cihazda','İlerlemen bu tarayıcıda saklanır. Ara sıra “Yedeği indir” ile yedek al. Merak ettiğin her şey için üstteki ? düğmesine dokun.']];
+function showIntro(i){
+  i=i||0;const s=INTRO[i],last=i===INTRO.length-1;
+  modal(`<div class="big" aria-hidden="true">${s[0]}</div><h2>${s[1]}</h2><p>${s[2]}</p><div class="dots">${INTRO.map((_,k)=>`<i class="${k===i?'on':''}"></i>`).join('')}</div>
+  <div class="irow"><button class="sec" type="button" id="inSkip">${last?'Yardımı aç':'Geç'}</button><div style="display:flex;gap:8px">${i?'<button class="sec" type="button" id="inBack">Geri</button>':''}<button class="pri" type="button" id="inNext">${last?'Başla':'İleri'}</button></div></div>`,'intro');
+  const done=()=>{st.introSeen=true;save();closeModal()};
+  $('inNext').onclick=()=>last?done():showIntro(i+1);
+  if(i)$('inBack').onclick=()=>showIntro(i-1);
+  $('inSkip').onclick=()=>{done();if(last)showHelp()};
+}
+function showHelp(){
+  const sec=(t,b,open)=>`<details${open?' open':''}><summary>${t}</summary>${b}</details>`;
+  modal(`<button class="x" type="button" id="hClose" aria-label="Kapat">✕</button><h2>Nasıl çalışır?</h2><p class="note" style="margin-top:0">Başlığa dokunarak açabilirsin.</p>
+${sec('🃏 Kartlarla çalışma',`<p>Kelimeyi gör, anlamını düşün, karta dokun. Sonra kendini değerlendir:</p><ul><li><b>Bilmiyorum</b>: kelime bu oturumda tekrar gelir, yarın da gelir.</li><li><b>Zor</b>: kısa bir aradan sonra gelir.</li><li><b>Biliyorum</b>: bir üst seviyeye çıkar, daha geç gelir.</li></ul><p>Yön düğmesiyle (NL → TR / TR → NL) çeviri yönünü değiştirebilirsin. Türkçeden Flemenkçeye çalışmak daha zor ama daha kalıcıdır.</p>`,true)}
+${sec('📅 Tekrar aralıkları',`<table><tr><th>Seviye</th><th>“Biliyorum” deyince</th></tr><tr><td>1 → 2</td><td>1 gün sonra</td></tr><tr><td>2 → 3</td><td>3 gün sonra</td></tr><tr><td>3 → 4</td><td>7 gün sonra</td></tr><tr><td>4 → 5</td><td>14 gün sonra</td></tr><tr><td>5 → 6</td><td>30 gün sonra</td></tr></table><p>“Bilmiyorum” kelimeyi 1. seviyeye geri döndürür. Bu yöntem (aralıklı tekrar), kelimeyi tam unutmak üzereyken tekrar ettirdiği için en kalıcı öğrenme yollarından biridir.</p>`)}
+${sec('🗓️ Günlük düzen ve “Bugünlük bitti”',`<p>Her gün iki tür kart gelir: zamanı gelen <b>tekrarlar</b> ve günlük sınır kadar <b>yeni kelime</b> (varsayılan 15). Hepsini bitirince “Bugünlük bitti” yazar ve yarın kaç kartın beklediğini ya da sonraki tekrarın ne zaman olduğunu gösterir.</p><p>Bir gün atlarsan sorun değil; bekleyen tekrarlar birikir ve ertesi gün gelir. Hızlanmak istersen “Seviyeler” bölümünden günlük yeni kelime sayısını artırabilirsin.</p>`)}
+${sec('📚 Seviyeler',`<p>Yeni kelimeler sırayla gelir: <b>A1 → A2 → B1 → Topluluk</b>. Bir seviyenin kutusunu kaldırırsan o seviyeden yeni kelime gelmez. İlerleme çubukları her seviyede kaç kelime gördüğünü gösterir. Hazır liste temel ve sık kullanılan kelimelerden oluşur; resmî bir sınav listesi değildir.</p>`)}
+${sec('✍️ Cümle alıştırması',`<ul><li><b>Cümle kur</b>: Türkçe cümleye bakıp karışık Flemenkçe kelimeleri sürükleyerek ya da dokunarak sıraya diz.</li><li><b>Çevirerek yaz</b>: Türkçe cümleyi Flemenkçe yaz. Yeşil doğru, kırmızı yanlış ya da fazla, turuncu eksik ya da yanlış yerde olan kelimedir.</li><li><b>Zamanlar</b> (fiillerde): şimdiki, geçmiş ve perfectum çekimleri ve örnek cümleler.</li></ul><p>Alıştırma her zaman karttaki kelimeyle yapılır. Şimdilik A1 kelimelerinin hepsinde örnek cümle var; A2 ve B1 sırada.</p>`)}
+${sec('➕ Kelime önerme ve ortak havuz',`<p>“Kelime öner” bölümünden eklediğin kelime hemen kendi kartlarına girer. “Ortak havuza da öner” işaretliyse yöneticinin onayından sonra herkese “Topluluk” seviyesinde gelir. Böylece herkes birbirinin bulduğu kelimelerden faydalanır.</p>`)}
+${sec('💾 İlerleme ve yedekleme',`<p>İlerlemen bu cihazdaki tarayıcıda saklanır; hesap gerekmez. Ama telefonu değiştirirsen, tarayıcı verilerini silersen ya da başka bir tarayıcı kullanırsan görünmez.</p><ul><li><b>Yedeği indir (dosya)</b>: ilerlemeni bir dosya olarak indirir. Telefonda İndirilenler ya da Dosyalar uygulamasında bulunur.</li><li><b>Yedeği kopyala (metin)</b>: aynı yedeği metin olarak kopyalar; kendine mesaj ya da not olarak gönderebilirsin.</li><li><b>Yedekten yükle</b>: yeni cihazda dosyayı seç ya da metni yapıştır.</li></ul><p>Uygulama ara sıra yedek alman için hatırlatma gösterir.</p>`)}
+${sec('📱 Ana ekrana ekleme',`<ul><li><b>iPhone</b> (Safari ya da Chrome): Paylaş simgesi → <b>Ana Ekrana Ekle</b>.</li><li><b>Android</b> (Chrome): sağ üstteki ⋮ → <b>Ana ekrana ekle</b>.</li></ul><p>Böylece site bir uygulama gibi tek dokunuşla açılır.</p>`)}
+${sec('🔊 Ses gelmiyorsa',`<ul><li><b>iPhone</b>: Settings → Accessibility → Read &amp; Speak → Voices → Dutch’tan bir ses indir, tarayıcıyı kapatıp aç. Sessiz modun kapalı olduğundan emin ol.</li><li><b>Android</b>: Ayarlar → Sistem → Diller → Metin okuma → Google Konuşma Hizmetleri ⚙ → Ses verilerini yükle → Hollandaca.</li><li><b>Windows</b>: Ayarlar → Saat ve dil → Konuşma → Ses ekle → Nederlands.</li></ul>`)}
+${sec('🔄 Güncellemeler',`<p>Site yeni sürüm çıktığında kendini otomatik günceller. Kart çevriliyken ya da yazarken seni bölmemek için üstte “Yeni sürüm hazır” düğmesi çıkar.</p>`)}
+${sec('⌨️ Bilgisayarda kısayollar',`<p><b>Boşluk</b> ya da <b>Enter</b>: kartı çevir · <b>1</b>: Bilmiyorum · <b>2</b>: Zor · <b>3</b>: Biliyorum</p>`)}
+<div class="prow" style="margin-top:14px"><button class="sec" type="button" id="hIntro">Tanıtımı tekrar göster</button><button class="pri" type="button" id="hOk">Tamam</button></div>`);
+  $('hClose').onclick=closeModal;$('hOk').onclick=closeModal;$('hIntro').onclick=()=>showIntro(0);
+}
+$('helpBtn').onclick=showHelp;
+
 // ---------- Yedek ----------
-$('exp').onclick=async()=>{const t=JSON.stringify(st);try{await navigator.clipboard.writeText(t);msg('Yedek panoya kopyalandı.')}catch(e){$('impBox').hidden=false;$('impTxt').value=t;msg('Kopyalanamadı; metni kutudan elle kopyalayın.')}};
+$('dl').onclick=()=>downloadBackup();
+$('exp').onclick=async()=>{const t=JSON.stringify(st);try{await navigator.clipboard.writeText(t);markBackup();msg('Yedek panoya kopyalandı. Kendine mesaj ya da not olarak kaydedebilirsin.')}catch(e){$('impBox').hidden=false;$('impTxt').value=t;msg('Kopyalanamadı; metni kutudan elle kopyalayın.')}};
 $('impT').onclick=()=>{$('impBox').hidden=!$('impBox').hidden};
-$('imp').onclick=()=>{
-  try{let s=JSON.parse($('impTxt').value);if(Array.isArray(s))s={words:s};if(!s||!Array.isArray(s.words))throw 0;
+function importText(txt){
+  try{let s=JSON.parse(txt);if(Array.isArray(s))s={words:s};if(!s||!Array.isArray(s.words))throw 0;
     s.words=s.words.filter(x=>x&&x.nl&&x.tr).map((x,i)=>({id:x.id||Date.now()+i,nl:String(x.nl),tr:String(x.tr),ex:String(x.ex||''),box:Math.min(5,Math.max(0,+x.box||0)),due:+x.due||0,seen:x.seen!==false,lvl:LVNAME[x.lvl]?x.lvl:'Kendi',poolId:x.poolId||undefined}));
     if(!s.words.length)throw 0;
-    st=s;normalize();save();again=[];shown=false;$('npd').value=String(st.npd);pick();all();$('impBox').hidden=true;msg(st.words.length+' kelime yüklendi.');syncPool();
-  }catch(e){msg('Yedek okunamadı, metni kontrol edin.')}
-};
+    s.introSeen=true;st=s;normalize();save();again=[];shown=false;$('npd').value=String(st.npd);pick();all();$('impBox').hidden=true;msg(st.words.length+' kelime yüklendi.');syncPool();
+  }catch(e){msg('Yedek okunamadı; doğru dosyayı ya da metnin tamamını seçtiğinizden emin olun.')}
+}
+$('imp').onclick=()=>importText($('impTxt').value);
+$('impFile').addEventListener('change',e=>{const f=e.target.files&&e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>importText(String(r.result||''));r.onerror=()=>msg('Dosya okunamadı.');r.readAsText(f);e.target.value=''});
 $('reset').onclick=e=>{
   const b=e.target;if(b.dataset.ok!=='1'){b.dataset.ok='1';b.textContent='Emin misiniz?';setTimeout(()=>{b.dataset.ok='';b.textContent='İlerlemeyi sıfırla'},3000);return}
   st.words.forEach(w=>{w.box=0;if(w.lvl==='Kendi'){w.due=today();w.seen=true}else{w.seen=false;w.due=0}});st.newCount=0;save();again=[];shown=false;pick();all();b.dataset.ok='';b.textContent='İlerlemeyi sıfırla';msg('İlerleme sıfırlandı.');
@@ -1357,7 +1482,7 @@ $('pTabs').addEventListener('click',e=>{const b=e.target.closest('button[data-m]
 
 
 // ---------- Otomatik güncelleme ----------
-const APP_V='20261217-122738';
+const APP_V='20261217-124326';
 let updShown=false;
 const busy=()=>shown||/INPUT|TEXTAREA/.test((document.activeElement||{}).tagName||'');
 function goNew(v){location.replace(location.pathname+'?v='+encodeURIComponent(v)+location.hash)}
@@ -1382,6 +1507,7 @@ setInterval(()=>checkUpdate(false),20*60*1000);
 
 // ---------- Başlat ----------
 setDir(st.dir||'nl');pick();all();
+if(!st.introSeen)setTimeout(()=>showIntro(0),400);
 if(sb){$('adminLink').hidden=false;syncPool();checkAdmin().then(refreshMine)}
 else net('Ortak havuz bağlı değil (config.js boş). Uygulama yine de çalışır.');
 }
