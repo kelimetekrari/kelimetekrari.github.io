@@ -69,6 +69,54 @@ h1{margin:0;font-size:clamp(26px,6vw,40px);line-height:1.05;font-weight:800}
 </main>
 
 <style>
+#prac{margin-top:28px}
+.phead{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.phead h2{margin:0}
+.pword{margin:10px 0 12px;font-size:15px;color:var(--mut)}
+.pword b{color:var(--ink);font-size:20px}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;border-bottom:2px solid var(--line);margin-bottom:14px}
+.tabs button{background:none;border-radius:10px 10px 0 0;padding:0 14px;color:var(--mut)}
+.tabs button[aria-selected=true]{background:var(--bl);color:#fff}
+.prompt{font-size:18px;font-weight:600;margin:0 0 10px}
+.prompt small{display:block;font-weight:400;font-size:13px;color:var(--mut)}
+.zone{display:flex;flex-wrap:wrap;gap:8px;min-height:58px;padding:8px;border:2px dashed var(--line);border-radius:14px;margin-bottom:10px;align-content:flex-start}
+.zone.ans{border-color:var(--or);background:var(--card)}
+.zone:empty::before{content:attr(data-empty);color:var(--mut);font-size:14px;align-self:center;padding:0 6px}
+.tile{background:var(--bg);border:2px solid var(--line);border-radius:10px;padding:6px 12px;min-height:44px;font-size:18px;font-weight:600;cursor:grab;touch-action:none;user-select:none}
+.tile.sortable-ghost{opacity:.35}
+.prow{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
+.res{margin-top:12px;padding:12px 14px;border-radius:12px;font-size:16px}
+.res.ok{background:color-mix(in srgb,var(--grn) 14%,transparent);border:2px solid var(--grn)}
+.res.no{background:color-mix(in srgb,var(--red) 10%,transparent);border:2px solid var(--red)}
+.res .sent{font-weight:700;font-size:18px;margin-top:4px}
+.res small{display:block;color:var(--mut);margin-top:6px;font-size:13px}
+.w-ok{color:var(--grn);font-weight:600}.w-bad{color:var(--red);text-decoration:line-through}.w-miss{color:var(--or);font-weight:800;text-decoration:underline}
+#pIn{width:100%;min-height:48px;border:2px solid var(--line);border-radius:12px;padding:8px 12px;background:var(--bg);font-size:18px}
+.ttab{width:100%;border-collapse:collapse;margin-bottom:14px}
+.ttab th,.ttab td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line);font-size:16px}
+.ttab th{color:var(--mut);font-weight:600;font-size:13px;width:38%}
+.ttab td b{color:var(--bl)}
+.texs{display:grid;gap:10px}
+.tex{border:2px solid var(--line);border-radius:12px;padding:10px 12px}
+.tex .tg{font-size:12px;font-weight:700;color:#fff;background:var(--or);border-radius:6px;padding:1px 6px}
+.tex .nl{font-weight:700;font-size:17px;margin-top:6px}
+.tex .tr{color:var(--mut);font-size:15px}
+.tex button,.res button{background:none;color:var(--bl);min-height:36px;padding:0 6px;font-size:14px}
+.tnote{font-size:13px;color:var(--mut);margin-top:12px}
+.ans .ex span{display:block;font-style:normal;font-size:14px;margin-top:2px}
+</style>
+<section class="wrap" id="prac">
+<div class="phead"><h2>Cümle alıştırması</h2><button class="sec" id="pNext" type="button">Başka kelime ↻</button></div>
+<div class="pword" id="pWord"></div>
+<div class="tabs" role="tablist" id="pTabs">
+<button role="tab" data-m="build" aria-selected="true">Cümle kur</button>
+<button role="tab" data-m="write" aria-selected="false">Çevirerek yaz</button>
+<button role="tab" data-m="tenses" aria-selected="false" id="pTabT">Zamanlar</button>
+</div>
+<div id="pBody"></div>
+</section>
+
+<style>
 section{margin-top:36px}
 h2{font-size:22px;margin:0 0 12px;font-weight:800}
 .lvls{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
@@ -180,6 +228,8 @@ footer button{background:none;color:var(--mut);text-decoration:underline;padding
 <footer><div class="wrap">Flemenkçe–Türkçe kelime tekrarı · <button id="adminLink" type="button" hidden>Yönetici girişi</button></div></footer>
 
 <script src="config.js"></script>
+<script src="icerik-a1.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/sortablejs@1.15.7/Sortable.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js"></script>
 <script>
 const DATA={
@@ -912,7 +962,7 @@ function renderCard(){
   const lv=cur.lvl;
   const tag=`<span class="tag${lv==='Topluluk'?' pool':''}">${esc(LVNAME[lv]||lv)}</span>`+(cur.seen?`Seviye ${cur.box+1}/6`:'<span class="tag new">Yeni</span>');
   c.innerHTML=`<span class="box">${tag}</span><button class="say" id="say" type="button" aria-label="Seslendir">🔊 dinle</button><div class="w">${esc(front(cur))}</div>`+
-   (shown?`<div class="ans"><div class="t">${esc(back(cur))}</div>${cur.ex?`<div class="ex">${esc(cur.ex)}</div>`:''}</div><div class="hint">Telefonda: sağa kaydır = Biliyorum, sola = Bilmiyorum</div>`:'<div class="hint">Anlamını düşünün, sonra karta dokunun</div>');
+   (shown?`<div class="ans"><div class="t">${esc(back(cur))}</div>${exHtml(cur)}</div><div class="hint">Telefonda: sağa kaydır = Biliyorum, sola = Bilmiyorum</div>`:'<div class="hint">Anlamını düşünün, sonra karta dokunun</div>');
   $('grade').hidden=!shown;
 }
 function renderStats(){
@@ -945,7 +995,7 @@ function grade(g){
   save();shown=false;pick();renderCard();renderStats();renderLevels();
   if($('q').value||$('ql').value)renderList();
 }
-function flip(){if(cur&&!shown){shown=true;renderCard()}}
+function flip(){if(cur&&!shown){shown=true;renderCard();usePracticeWord(cur)}}
 function speak(){try{const u=new SpeechSynthesisUtterance(cur.nl);u.lang='nl-NL';speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}}
 
 // ---------- Olaylar: çalışma ----------
@@ -1145,8 +1195,131 @@ $('login').addEventListener('submit',async e=>{
   if(!isAdmin)$('loginSec').hidden=false;
 });
 
+
+// ---------- Örnek cümleler ve alıştırmalar ----------
+const IC=window.ICERIK||{S:{},V:{}};
+const TENSES=['Şimdiki zaman','Geçmiş zaman','Perfectum'];
+function items(w){
+  const r=[];const s=IC.S[w.nl];if(s)r.push({nl:s[0],tr:s[1],tag:''});
+  const v=IC.V[w.nl];if(v)v.x.forEach((x,i)=>r.push({nl:x[0],tr:x[1],tag:TENSES[i]}));
+  if(!r.length&&w.ex)r.push({nl:w.ex,tr:'',tag:''});
+  return r;
+}
+function exHtml(w){
+  const s=IC.S[w.nl];
+  if(s)return `<div class="ex">${esc(s[0])}<span>${esc(s[1])}</span></div>`;
+  const v=IC.V[w.nl];
+  if(v)return `<div class="ex">${esc(v.x[0][0])}<span>${esc(v.x[0][1])}</span></div>`;
+  return w.ex?`<div class="ex">${esc(w.ex)}</div>`:'';
+}
+function sayText(t){try{const u=new SpeechSynthesisUtterance(t);u.lang='nl-NL';speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}}
+let pw=null,pMode='build',pItem=null,sortables=[];
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const rnd=a=>a[Math.floor(Math.random()*a.length)];
+function tokens(s){
+  const w=s.replace(/[.?!]+$/,'').replace(/,/g,'').split(/\s+/).filter(Boolean);
+  if(w.length)w[0]=w[0].charAt(0).toLowerCase()+w[0].slice(1);
+  return w;
+}
+const norm=s=>s.toLowerCase().replace(/[’`]/g,"'").replace(/[.,!?;:"“”]/g,' ').replace(/\s+/g,' ').trim();
+function choosePractice(){
+  const ok=w=>items(w).length&&w!==cur;
+  let pool=st.words.filter(w=>w.seen&&ok(w));
+  if(!pool.length)pool=st.words.filter(ok);
+  pw=pool.length?rnd(pool):null;pItem=null;renderPractice();
+}
+function usePracticeWord(w){if(w&&items(w).length){pw=w;pItem=null;renderPractice()}}
+function renderPractice(){
+  sortables.forEach(s=>{try{s.destroy()}catch(e){}});sortables=[];
+  const body=$('pBody');
+  if(!pw){$('pWord').textContent='';body.innerHTML='<p class="note">Alıştırma için örnek cümlesi olan bir kelime yok.</p>';return}
+  const isVerb=!!IC.V[pw.nl];
+  $('pTabT').hidden=!isVerb;
+  if(pMode==='tenses'&&!isVerb)pMode='build';
+  $('pTabs').querySelectorAll('button').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.m===pMode)));
+  $('pWord').innerHTML=`Kelime: <b>${esc(pw.nl)}</b> — ${esc(pw.tr)}`;
+  if(pMode==='tenses')return renderTenses(body);
+  const list=items(pw).filter(x=>pMode==='build'||x.tr);
+  if(!list.length){body.innerHTML='<p class="note">Bu kelime için çeviri cümlesi yok. “Cümle kur” sekmesini deneyin.</p>';return}
+  if(!pItem||!list.includes(pItem)){const others=list.filter(x=>!pItem||x.nl!==pItem.nl);pItem=rnd(others.length?others:list)}
+  if(pMode==='build')renderBuild(body);else renderWrite(body);
+}
+function promptHtml(){
+  const tag=pItem.tag?` · ${esc(pItem.tag)}`:'';
+  return pItem.tr?`<p class="prompt">“${esc(pItem.tr)}”<small>Bu cümleyi Flemenkçe kurun${tag}</small></p>`:`<p class="prompt">Kelimeleri doğru sıraya dizin<small>“${esc(pw.nl)}” ile bir cümle${tag}</small></p>`;
+}
+function renderBuild(body){
+  const tk=tokens(pItem.nl);
+  let order=shuffle(tk.map((_,i)=>i));
+  if(tk.length>2)for(let k=0;k<5&&order.every((v,i)=>tk[v]===tk[i]);k++)order=shuffle(order);
+  body.innerHTML=promptHtml()+
+   `<div class="zone ans" id="bAns" data-empty="Kelimeleri buraya sürükleyin ya da dokunun"></div>`+
+   `<div class="zone" id="bPool" data-empty="">${order.map(i=>`<button type="button" class="tile">${esc(tk[i])}</button>`).join('')}</div>`+
+   `<div class="prow"><button class="pri" id="bCheck" type="button">Kontrol et</button><button class="sec" id="bClear" type="button">Temizle</button><button class="sec" id="bNew" type="button">Başka cümle</button></div><div id="bRes"></div>`;
+  const ans=$('bAns'),pool=$('bPool');
+  if(window.Sortable){
+    const o={group:'tiles',animation:150,ghostClass:'sortable-ghost',forceFallback:false,onEnd:()=>{$('bRes').innerHTML=''}};
+    sortables=[Sortable.create(ans,o),Sortable.create(pool,o)];
+  }
+  body.querySelectorAll('.zone').forEach(z=>z.addEventListener('click',e=>{
+    const b=e.target.closest('.tile');if(!b)return;
+    (b.parentNode===ans?pool:ans).appendChild(b);$('bRes').innerHTML='';
+  }));
+  $('bClear').onclick=()=>{[...ans.children].forEach(c=>pool.appendChild(c));$('bRes').innerHTML=''};
+  $('bNew').onclick=()=>{pItem=null;renderPractice()};
+  $('bCheck').onclick=()=>{
+    const got=[...ans.children].map(c=>c.textContent);
+    if(pool.children.length){$('bRes').innerHTML='<div class="res no">Önce bütün kelimeleri cümleye ekleyin.</div>';return}
+    const ok=got.join(' ').toLowerCase()===tk.join(' ').toLowerCase();
+    $('bRes').innerHTML=ok
+      ?`<div class="res ok">Doğru! 🎉<div class="sent">${esc(pItem.nl)}</div><button type="button" data-say>🔊 dinle</button></div>`
+      :`<div class="res no">Bu sefer olmadı. Doğru cümle:<div class="sent">${esc(pItem.nl)}</div><button type="button" data-say>🔊 dinle</button><small>Flemenkçede bazen birden fazla sıralama doğru olabilir; burada örnek cümle esas alınır.</small></div>`;
+  };
+  body.onclick=e=>{if(e.target.closest('[data-say]'))sayText(pItem.nl)};
+}
+function lcs(a,b){
+  const m=a.length,n=b.length,d=Array.from({length:m+1},()=>new Array(n+1).fill(0));
+  for(let i=m-1;i>=0;i--)for(let j=n-1;j>=0;j--)d[i][j]=a[i]===b[j]?d[i+1][j+1]+1:Math.max(d[i+1][j],d[i][j+1]);
+  const A=new Array(m).fill(false),B=new Array(n).fill(false);let i=0,j=0;
+  while(i<m&&j<n){if(a[i]===b[j]){A[i]=B[j]=true;i++;j++}else if(d[i+1][j]>=d[i][j+1])i++;else j++}
+  return [A,B];
+}
+function renderWrite(body){
+  body.innerHTML=promptHtml()+
+   `<input id="pIn" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Flemenkçe yazın…" lang="nl">`+
+   `<div class="prow"><button class="pri" id="wCheck" type="button">Kontrol et</button><button class="sec" id="wHint" type="button">İpucu</button><button class="sec" id="wShow" type="button">Cevabı göster</button><button class="sec" id="wNew" type="button">Başka cümle</button></div><div id="wRes"></div>`;
+  const inp=$('pIn');
+  const check=()=>{
+    const u=norm(inp.value),c=norm(pItem.nl);if(!u)return;
+    if(u===c){$('wRes').innerHTML=`<div class="res ok">Doğru! 🎉<div class="sent">${esc(pItem.nl)}</div><button type="button" data-say>🔊 dinle</button></div>`;return}
+    const a=u.split(' '),b=c.split(' '),[A,B]=lcs(a,b);
+    const mine=a.map((w,i)=>`<span class="${A[i]?'w-ok':'w-bad'}">${esc(w)}</span>`).join(' ');
+    const right=pItem.nl.replace(/[.?!]+$/,'').split(/\s+/).map((w,i)=>B[i]?esc(w):`<span class="w-miss">${esc(w)}</span>`).join(' ');
+    const hits=B.filter(Boolean).length;
+    $('wRes').innerHTML=`<div class="res no">${hits}/${b.length} kelime doğru yerde.<div style="margin-top:6px">Sizin cümleniz: ${mine}</div><div class="sent">${right}</div><button type="button" data-say>🔊 dinle</button><small>Kırmızı: fazla ya da yanlış kelime · turuncu altı çizili: eksik ya da yanlış yerde olan kelime.</small></div>`;
+  };
+  $('wCheck').onclick=check;
+  inp.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();check()}});
+  $('wHint').onclick=()=>{const w=tokens(pItem.nl);$('wRes').innerHTML=`<div class="res">${w.length} kelime: ${w.map(x=>esc(x[0])+'…').join(' ')}</div>`};
+  $('wShow').onclick=()=>{$('wRes').innerHTML=`<div class="res">Doğru cevap:<div class="sent">${esc(pItem.nl)}</div><button type="button" data-say>🔊 dinle</button></div>`};
+  $('wNew').onclick=()=>{pItem=null;renderPractice()};
+  body.onclick=e=>{if(e.target.closest('[data-say]'))sayText(pItem.nl)};
+}
+function renderTenses(body){
+  const v=IC.V[pw.nl],f=v.f;
+  body.innerHTML=`<table class="ttab"><tbody>
+<tr><th>Şimdiki zaman</th><td>ik <b>${esc(f[0])}</b> · jij <b>${esc(f[1])}</b> · hij/zij <b>${esc(f[2])}</b> · wij/jullie/zij <b>${esc(f[3])}</b></td></tr>
+<tr><th>Geçmiş zaman</th><td>ik/jij/hij <b>${esc(f[4])}</b> · wij/jullie/zij <b>${esc(f[5])}</b></td></tr>
+<tr><th>Perfectum</th><td>hij <b>${esc(f[6])}</b></td></tr></tbody></table>
+<div class="texs">${v.x.map((x,i)=>`<div class="tex"><span class="tg">${TENSES[i]}</span><div class="nl">${esc(x[0])}</div><div class="tr">${esc(x[1])}</div><button type="button" data-say="${i}">🔊 dinle</button></div>`).join('')}</div>
+<p class="tnote"><b>Şimdiki zaman</b> şu an ve alışkanlıklar için. <b>Geçmiş zaman</b> (imperfectum) geçmişi anlatırken, hikâyelerde. <b>Perfectum</b> (hebben/zijn + geçmiş ortaç) konuşmada en sık kullanılan geçmiş zamandır; çoğu fiil <i>hebben</i>, hareket ya da durum değişikliği bildirenler <i>zijn</i> alır.</p>`;
+  body.onclick=e=>{const b=e.target.closest('[data-say]');if(b)sayText(v.x[+b.dataset.say][0])};
+}
+$('pTabs').addEventListener('click',e=>{const b=e.target.closest('button[data-m]');if(!b)return;pMode=b.dataset.m;pItem=null;renderPractice()});
+$('pNext').onclick=()=>choosePractice();
+
 // ---------- Başlat ----------
-setDir(st.dir||'nl');pick();all();
+setDir(st.dir||'nl');pick();all();choosePractice();
 if(sb){$('adminLink').hidden=false;syncPool();checkAdmin().then(refreshMine)}
 else net('Ortak havuz bağlı değil (config.js boş). Uygulama yine de çalışır.');
 }
