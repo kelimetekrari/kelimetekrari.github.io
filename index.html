@@ -107,7 +107,7 @@ h1{margin:0;font-size:clamp(26px,6vw,40px);line-height:1.05;font-weight:800}
 .ans .ex span{display:block;font-style:normal;font-size:14px;margin-top:2px}
 </style>
 <section class="wrap" id="prac">
-<div class="phead"><h2>Cümle alıştırması</h2><button class="sec" id="pNext" type="button">Başka kelime ↻</button></div>
+<div class="phead"><h2>Cümle alıştırması</h2></div>
 <div class="pword" id="pWord"></div>
 <div class="tabs" role="tablist" id="pTabs">
 <button role="tab" data-m="build" aria-selected="true">Cümle kur</button>
@@ -958,13 +958,14 @@ const back=w=>st.dir==='nl'?w.tr:w.nl;
 // ---------- Çizim ----------
 function renderCard(){
   const c=$('card');
-  if(!cur){c.classList.add('empty');c.innerHTML='<div class="w">Bugünlük bitti 🎉</div><div class="hint">Yarın yeni kelimeler ve tekrarlar gelecek. İsterseniz günlük yeni kelime sayısını artırabilirsiniz.</div>';$('grade').hidden=true;return}
+  if(!cur){c.classList.add('empty');c.innerHTML='<div class="w">Bugünlük bitti 🎉</div><div class="hint">Yarın yeni kelimeler ve tekrarlar gelecek. İsterseniz günlük yeni kelime sayısını artırabilirsiniz.</div>';$('grade').hidden=true;syncPractice();return}
   c.classList.remove('empty');
   const lv=cur.lvl;
   const tag=`<span class="tag${lv==='Topluluk'?' pool':''}">${esc(LVNAME[lv]||lv)}</span>`+(cur.seen?`Seviye ${cur.box+1}/6`:'<span class="tag new">Yeni</span>');
   c.innerHTML=`<span class="box">${tag}</span><button class="say" id="say" type="button" aria-label="Seslendir">🔊 dinle</button><div class="w">${esc(front(cur))}</div>`+
    (shown?`<div class="ans"><div class="t">${esc(back(cur))}</div>${exHtml(cur)}</div><div class="hint">Telefonda: sağa kaydır = Biliyorum, sola = Bilmiyorum</div>`:'<div class="hint">Anlamını düşünün, sonra karta dokunun</div>');
   $('grade').hidden=!shown;
+  syncPractice();
 }
 function renderStats(){
   $('sRev').textContent=reviews().length;
@@ -996,7 +997,7 @@ function grade(g){
   save();shown=false;pick();renderCard();renderStats();renderLevels();
   if($('q').value||$('ql').value)renderList();
 }
-function flip(){if(cur&&!shown){shown=true;renderCard();usePracticeWord(cur)}}
+function flip(){if(cur&&!shown){shown=true;renderCard()}}
 // ---------- Seslendirme ----------
 const TTS='speechSynthesis' in window&&'SpeechSynthesisUtterance' in window;
 let voices=[],voicesReady=false;
@@ -1253,16 +1254,21 @@ function tokens(s){
 }
 const norm=s=>s.toLowerCase().replace(/[’`]/g,"'").replace(/[.,!?;:"“”]/g,' ').replace(/\s+/g,' ').trim();
 function choosePractice(){
-  const ok=w=>items(w).length&&w!==cur;
+  const ok=w=>items(w).length&&w!==pw;
   let pool=st.words.filter(w=>w.seen&&ok(w));
   if(!pool.length)pool=st.words.filter(ok);
   pw=pool.length?rnd(pool):null;pItem=null;renderPractice();
 }
-function usePracticeWord(w){if(w&&items(w).length){pw=w;pItem=null;renderPractice()}}
+function usePracticeWord(w){if(w&&w!==pw){pw=w;pItem=null;renderPractice()}}
+function syncPractice(){if(cur){usePracticeWord(cur)}else if(!pw)choosePractice()}
 function renderPractice(){
   sortables.forEach(s=>{try{s.destroy()}catch(e){}});sortables=[];
   const body=$('pBody');
   if(!pw){$('pWord').textContent='';body.innerHTML='<p class="note">Alıştırma için örnek cümlesi olan bir kelime yok.</p>';return}
+  if(!items(pw).length){
+    $('pWord').innerHTML=`Kelime: <b>${esc(pw.nl)}</b> — ${esc(pw.tr)}`;$('pTabs').hidden=true;
+    body.innerHTML='<p class="note">Bu kelime için henüz örnek cümle yok. A1 kelimelerinin hepsinde var; A2 ve B1 sırada. Kendi eklediğiniz kelimelere örnek cümle yazarsanız burada onunla alıştırma yapabilirsiniz.</p>';return}
+  $('pTabs').hidden=false;
   const isVerb=!!IC.V[pw.nl];
   $('pTabT').hidden=!isVerb;
   if(pMode==='tenses'&&!isVerb)pMode='build';
@@ -1346,10 +1352,9 @@ function renderTenses(body){
   body.onclick=e=>{const b=e.target.closest('[data-say]');if(b)sayText(v.x[+b.dataset.say][0])};
 }
 $('pTabs').addEventListener('click',e=>{const b=e.target.closest('button[data-m]');if(!b)return;pMode=b.dataset.m;pItem=null;renderPractice()});
-$('pNext').onclick=()=>choosePractice();
 
 // ---------- Başlat ----------
-setDir(st.dir||'nl');pick();all();choosePractice();
+setDir(st.dir||'nl');pick();all();
 if(sb){$('adminLink').hidden=false;syncPool();checkAdmin().then(refreshMine)}
 else net('Ortak havuz bağlı değil (config.js boş). Uygulama yine de çalışır.');
 }
