@@ -963,7 +963,7 @@ function renderCard(){
   const lv=cur.lvl;
   const tag=`<span class="tag${lv==='Topluluk'?' pool':''}">${esc(LVNAME[lv]||lv)}</span>`+(cur.seen?`Seviye ${cur.box+1}/6`:'<span class="tag new">Yeni</span>');
   c.innerHTML=`<span class="box">${tag}</span><button class="say" id="say" type="button" aria-label="Seslendir">🔊 dinle</button><div class="w">${esc(front(cur))}</div>`+
-   (shown?`<div class="ans"><div class="t">${esc(back(cur))}</div>${exHtml(cur)}</div><div class="hint">Telefonda: sağa kaydır = Biliyorum, sola = Bilmiyorum</div>`:'<div class="hint">Anlamını düşünün, sonra karta dokunun</div>');
+   (shown?`<div class="ans"><div class="t">${esc(back(cur))}</div></div><div class="hint">Telefonda: sağa kaydır = Biliyorum, sola = Bilmiyorum</div>`:'<div class="hint">Anlamını düşünün, sonra karta dokunun</div>');
   $('grade').hidden=!shown;
   syncPractice();
 }
