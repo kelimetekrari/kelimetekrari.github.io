@@ -17,6 +17,8 @@ button{cursor:pointer;min-height:44px;border-radius:12px;border:0;padding:0 16px
 button:disabled{opacity:.5;cursor:default}
 button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid var(--or);outline-offset:2px}
 .wrap{max-width:760px;margin:0 auto;padding:0 16px}
+#upd{position:fixed;left:12px;right:12px;top:12px;max-width:520px;margin:0 auto;background:var(--or);color:#fff;padding:10px 12px;border-radius:12px;display:flex;gap:10px;align-items:center;justify-content:space-between;z-index:60;box-shadow:0 8px 24px rgba(0,0,0,.25);font-weight:600}
+#upd button{background:#fff;color:var(--or);min-height:40px}
 #ttsNote{position:fixed;left:12px;right:12px;bottom:16px;max-width:560px;margin:0 auto;background:#14161a;color:#fff;padding:12px 14px;border-radius:12px;font-size:14px;line-height:1.45;z-index:50;box-shadow:0 8px 24px rgba(0,0,0,.25)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
@@ -228,8 +230,8 @@ footer button{background:none;color:var(--mut);text-decoration:underline;padding
 
 <footer><div class="wrap">Flemenkçe–Türkçe kelime tekrarı · <button id="adminLink" type="button" hidden>Yönetici girişi</button></div></footer>
 
-<script src="config.js"></script>
-<script src="icerik-a1.js"></script>
+<script src="config.js?v=20261217-122738"></script>
+<script src="icerik-a1.js?v=20261217-122738"></script>
 <script src="https://cdn.jsdelivr.net/npm/sortablejs@1.15.7/Sortable.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js"></script>
 <script>
@@ -1352,6 +1354,31 @@ function renderTenses(body){
   body.onclick=e=>{const b=e.target.closest('[data-say]');if(b)sayText(v.x[+b.dataset.say][0])};
 }
 $('pTabs').addEventListener('click',e=>{const b=e.target.closest('button[data-m]');if(!b)return;pMode=b.dataset.m;pItem=null;renderPractice()});
+
+
+// ---------- Otomatik güncelleme ----------
+const APP_V='20261217-122738';
+let updShown=false;
+const busy=()=>shown||/INPUT|TEXTAREA/.test((document.activeElement||{}).tagName||'');
+function goNew(v){location.replace(location.pathname+'?v='+encodeURIComponent(v)+location.hash)}
+async function checkUpdate(auto){
+  try{
+    const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});
+    if(!r.ok)return;
+    const j=await r.json();const v=String(j&&j.v||'');
+    if(!v||v===APP_V)return;
+    const urlV=new URLSearchParams(location.search).get('v');
+    if(auto&&!busy()&&urlV!==v){goNew(v);return}
+    if(updShown)return;updShown=true;
+    const d=document.createElement('div');d.id='upd';d.setAttribute('role','status');
+    const s=document.createElement('span');s.textContent='Yeni sürüm hazır';
+    const b=document.createElement('button');b.type='button';b.textContent='Güncelle';b.onclick=()=>goNew(v);
+    d.append(s,b);document.body.appendChild(d);
+  }catch(e){}
+}
+checkUpdate(true);
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpdate(true)});
+setInterval(()=>checkUpdate(false),20*60*1000);
 
 // ---------- Başlat ----------
 setDir(st.dir||'nl');pick();all();
