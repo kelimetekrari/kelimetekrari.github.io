@@ -1005,7 +1005,7 @@ if(TTS){loadVoices();try{speechSynthesis.addEventListener('voiceschanged',loadVo
 const nlVoice=()=>voices.find(v=>/^nl[-_]NL/i.test(v.lang))||voices.find(v=>/^nl/i.test(v.lang))||null;
 function voiceHelp(){
   const ua=navigator.userAgent;
-  const how=/iPhone|iPad|iPod/.test(ua)?'iPhone: Ayarlar → Erişilebilirlik → Seslendirilen İçerik → Sesler → Felemenkçe’den bir ses indirin. Telefonun sessiz modda olmadığından da emin olun.'
+  const how=/iPhone|iPad|iPod/.test(ua)?'iPhone: Settings → Accessibility → Read & Speak (eski iOS’ta Spoken Content) → Voices → Dutch’tan bir ses indirin, sonra tarayıcıyı kapatıp yeniden açın. Telefonun sessiz modda olmadığından da emin olun.'
    :/Android/.test(ua)?'Android: Ayarlar → Sistem → Diller → Metin okuma (Text-to-speech) → Google Konuşma Hizmetleri ⚙ → Ses verilerini yükle → Hollandaca (Nederlands).'
    :/Windows/.test(ua)?'Windows: Ayarlar → Saat ve dil → Konuşma → Ses ekle → Nederlands. Chrome ya da Edge kullanıyorsanız internet açıkken çoğu zaman hazır bir Hollandaca ses de bulunur.'
    :/Mac/.test(ua)?'Mac: Sistem Ayarları → Erişilebilirlik → Seslendirilen İçerik → Sistem sesi → Sesleri yönet → Hollandaca.':'Cihazınızın konuşma ayarlarından Hollandaca (Nederlands) ses ekleyin.';
